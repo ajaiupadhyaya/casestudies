@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Market-Making Inventory \& Quoting Simulator\\{\large Brief 1 --- Avellaneda--Stoikov}}
+\author{Quant Portfolio Case Study}
+\date{\today}
+
+\input{generated_stats.tex}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We implement an interactive Avellaneda--Stoikov (AS) market-making simulator with Poisson order flow and compare it to an inventory-blind symmetric spread benchmark. Over \NumSessions{} Monte Carlo sessions with shared mid-price shocks, AS improves tail P\&L and Sortino ratio despite comparable means.
+\end{abstract}
+
+\section{Objective}
+An electronic market maker posts two-sided quotes and earns the spread, but fills change inventory. The objective is optimal quoting as a function of inventory $q$ and time remaining $\tau = T - t$.
+
+\section{Model}
+\subsection{Mid price}
+\[
+S_{t+dt} = S_t + \sigma \sqrt{dt}\, Z,\quad Z \sim \mathcal{N}(0,1).
+\]
+
+\subsection{Order arrivals}
+Quote distance $\delta$ from mid yields intensity $\lambda(\delta) = A e^{-k\delta}$. Per interval, $P(\text{fill}) \approx 1 - e^{-\lambda(\delta)\,dt}$.
+
+\subsection{Avellaneda--Stoikov quotes}
+Reservation price and optimal half-spread (finite horizon):
+\begin{align}
+r_t &= S_t - q_t \gamma \sigma^2 \tau, \\
+\delta^*_t &= \frac{\gamma \sigma^2 \tau}{2} + \frac{1}{\gamma}\ln\left(1 + \frac{\gamma}{\kappa}\right), \quad \kappa \equiv k.
+\end{align}
+Bid/ask: $b_t = r_t - \delta^*_t$, $a_t = r_t + \delta^*_t$. Inventory limits stop quoting the aggravating side when $|q| \ge q_{\max}$.
+
+\subsection{Naive benchmark}
+Fixed half-spread $\delta_{\text{naive}}$ around mid: $b_t = S_t - \delta_{\text{naive}}$, $a_t = S_t + \delta_{\text{naive}}$.
+
+\section{Simulation protocol}
+Discrete time with $dt = 1/390$, $T=1$, seed $42$. Each session index $i$ uses seed $42+i$. \textbf{Common random numbers:} the Gaussian shock path for $S_t$ is shared when comparing policies within a session design; fill uniforms are independent per strategy. Terminal P\&L is mark-to-market at $T$.
+
+\section{Results}
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Metric & AS & Naive \\
+\midrule
+Mean P\&L & \ASMean & \NaiveMean \\
+5th percentile & \ASQFive & \NaiveQFive \\
+CVaR$_{5\%}$ & \ASCvar & \NaiveCvar \\
+Sortino & \ASSortino & \NaiveSortino \\
+\bottomrule
+\end{tabular}
+\caption{Terminal P\&L statistics, $N=\NumSessions$.}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/pnl_histogram.pdf}
+\caption{Terminal P\&L densities. Vertical lines: 5th percentiles.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/pnl_ecdf.pdf}
+\caption{Empirical CDFs --- tail dominance is visible where curves separate on the left.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/rolling_q05.pdf}
+\caption{Rolling 5th percentile P\&L vs sessions included --- tail estimates stabilize.}
+\end{figure}
+
+\section{Validation}
+Means are close (AS \ASMean\ vs naive \NaiveMean), but the naive 5th percentile (\NaiveQFive) is worse than AS (\ASQFive). Bootstrap resamples favor AS on Sortino in \SortinoWinPct\% of draws. This matches the brief: inventory-aware quoting improves \emph{risk-adjusted} outcomes via tails, not necessarily the mean.
+
+\section{Write-up}
+\textbf{Why does $r$ skew with inventory?} It prices volatility risk on inventory over $\tau$: a long $q$ lowers $r$ so the MM is compensated to absorb more stock.
+
+\textbf{Spread as $\tau \to 0$.} The term $(\gamma\sigma^2\tau)/2$ collapses --- less time to offload risk, tighter quotes to capture flow before horizon.
+
+\textbf{Where AS breaks.} Constant $\lambda$ shape, no informed flow, no ticks/latency/queue --- production adds toxicity models and fill predictors.
+
+\section{Honest limitations}
+\begin{itemize}
+\item \textbf{No LOB:} fills are Bernoulli at quoted distance, not queue priority.
+\item \textbf{No latency:} quotes are instant; races matter in production.
+\item \textbf{No informed flow:} toxic volume would widen optimal $\delta^*$ dynamically.
+\end{itemize}
+
+\appendix
+\section{Reproducibility}
+\begin{verbatim}
+cd dashboard/models/market-making/python
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m market_making.batch --json --n 10000
+cd .. && .venv/bin/python scripts/generate_mm_figures.py
+cd report && latexmk -pdf market_making.tex
+cp report/market_making.pdf ../../../public/reports/
+\end{verbatim}
+
+\end{document}

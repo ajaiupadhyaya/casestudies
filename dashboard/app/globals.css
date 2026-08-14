@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+:root {
+  --parchment: #f0ebe3;
+  --paper: #faf7f2;
+  --paper-elevated: #ffffff;
+  --ink: #1a1714;
+  --ink-muted: #44403c;
+  --stone: #6b6560;
+  --copper: #9a3412;
+  --copper-light: #c2410c;
+  --amber: #b45309;
+  --sage: #3d6b4f;
+  --sage-light: #4d7c5f;
+  --slate-light: #57534e;
+  --bid: #3d6b4f;
+  --ask: #b45309;
+  --shadow-soft: 0 1px 2px rgba(26, 23, 20, 0.04), 0 8px 24px -8px rgba(26, 23, 20, 0.08);
+  --shadow-card: 0 2px 8px rgba(26, 23, 20, 0.06), 0 12px 40px -16px rgba(154, 52, 18, 0.12);
+}
+
+@theme inline {
+  --color-parchment: var(--parchment);
+  --color-paper: var(--paper);
+  --color-paper-elevated: var(--paper-elevated);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-stone: var(--stone);
+  --color-copper: var(--copper);
+  --color-copper-light: var(--copper-light);
+  --color-amber: var(--amber);
+  --color-sage: var(--sage);
+  --color-sage-light: var(--sage-light);
+  --color-slate-light: var(--slate-light);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+}
+
+body {
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--copper) 22%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 2px;
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+      ellipse 80% 50% at 100% -10%,
+      color-mix(in srgb, var(--copper) 6%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 60% 40% at 0% 100%,
+      color-mix(in srgb, var(--sage) 5%, transparent),
+      transparent 50%
+    );
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s ease-out both;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--copper) 8%, transparent) 0%,
+    color-mix(in srgb, var(--copper) 18%, transparent) 50%,
+    color-mix(in srgb, var(--copper) 8%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+.mm-hero-grid {
+  background-image: linear-gradient(
+      color-mix(in srgb, var(--ink) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 24px 24px;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-md bg-copper px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-copper-light hover:shadow-md active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-md border border-ink/12 bg-paper-elevated px-4 py-2.5 text-sm font-medium text-ink transition-all hover:border-copper/30 hover:bg-paper active:scale-[0.98];
+}
+
+.formula-block {
+  @apply rounded-md border border-ink/8 bg-paper-elevated/80 px-4 py-3 font-mono text-sm text-ink-muted shadow-sm;
+}

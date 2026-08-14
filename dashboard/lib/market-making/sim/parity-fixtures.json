@@ -1,0 +1,22 @@
+{
+  "params": {
+    "gamma": 0.1,
+    "sigma": 0.02,
+    "A": 1.0,
+    "k": 1.5,
+    "T": 1.0,
+    "dt": 0.01,
+    "qMax": 50,
+    "deltaNaive": 0.012,
+    "s0": 100,
+    "seed": 42
+  },
+  "mid": 100,
+  "inventory": 10,
+  "tau": 0.5,
+  "expected": {
+    "reservation": 99.9998,
+    "deltaHalf": 0.6453952113757117,
+    "fillProb": 0.0037897286215039516
+  }
+}

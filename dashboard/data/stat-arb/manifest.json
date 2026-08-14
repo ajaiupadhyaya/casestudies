@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "description": "Mixed universe: sector ETFs (liquid, pair-friendly) + bank and energy single-names for stat-arb screening.",
+  "start": "2019-01-02",
+  "end": "2026-05-22",
+  "source": "Yahoo Finance via yfinance (adj close)",
+  "generatedAt": "2026-05-23T16:29:48.303865+00:00",
+  "survivorshipNote": "Tickers are a current-constituent snapshot, not point-in-time index membership. Limitations section must state this bias.",
+  "groups": {
+    "etf_sector": {
+      "label": "Sector & thematic ETFs",
+      "tickers": [
+        "XLF",
+        "KRE",
+        "XLE",
+        "XOP",
+        "GLD",
+        "SLV",
+        "SPY",
+        "IVV",
+        "IBB",
+        "XLV"
+      ]
+    },
+    "banks": {
+      "label": "Large-cap banks",
+      "tickers": [
+        "JPM",
+        "BAC",
+        "WFC",
+        "C",
+        "USB",
+        "GS",
+        "MS",
+        "PNC"
+      ]
+    },
+    "energy": {
+      "label": "Integrated & E&P energy",
+      "tickers": [
+        "XOM",
+        "CVX",
+        "COP",
+        "OXY",
+        "EOG",
+        "SLB"
+      ]
+    }
+  },
+  "tickers": [
+    "XLF",
+    "KRE",
+    "XLE",
+    "XOP",
+    "GLD",
+    "SLV",
+    "SPY",
+    "IVV",
+    "IBB",
+    "XLV",
+    "JPM",
+    "BAC",
+    "WFC",
+    "C",
+    "USB",
+    "GS",
+    "MS",
+    "PNC",
+    "XOM",
+    "CVX",
+    "COP",
+    "OXY",
+    "EOG",
+    "SLB"
+  ],
+  "rowCount": 1858
+}
